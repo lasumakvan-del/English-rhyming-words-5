@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Family Flashcard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #2575fc;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            color: #6a11cb;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .family-selector {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .family-btn {
+            background: #5B86E5;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .family-btn:hover {
+            background: #2575fc;
+            transform: scale(1.05);
+        }
+
+        .family-btn.active {
+            background: #6a11cb;
+            font-weight: bold;
+        }
+
+        .flashcard {
+            width: 100%;
+            max-width: 500px;
+            height: 350px;
+            background: linear-gradient(135deg, #36D1DC, #5B86E5);
+            border-radius: 20px;
+            padding: 15px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            margin: 0 auto;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .spiral-holes {
+            position: absolute;
+            top: -15px;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent 0px,
+                transparent 25px,
+                rgba(255, 255, 255, 0.9) 25px,
+                rgba(255, 255, 255, 0.9) 35px
+            );
+            border-radius: 20px 20px 0 0;
+            z-index: 2;
+        }
+
+        .card-header {
+            background: white;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            margin-bottom: 15px;
+            position: relative;
+            margin-top: 15px;
+        }
+
+        .header-icon-container {
+            position: relative;
+            width: 60px;
+            height: 50px;
+            perspective: 300px;
+        }
+
+        .header-icon {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #FF9F7C;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            transition: transform 0.6s;
+            backface-visibility: hidden;
+        }
+
+        .header-icon.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .pronounce-btn {
+            background: #5B86E5;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+            z-index: 10;
+        }
+
+        .pronounce-btn:hover {
+            background: #2575fc;
+            transform: scale(1.1);
+        }
+
+        .card-main {
+            background: white;
+            height: 220px;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+        }
+
+        .main-word {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .main-letter-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin-right: 8px;
+            perspective: 600px;
+        }
+
+        .main-letter {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 72px;
+            font-weight: bold;
+            color: #d32f2f;
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            border-radius: 15px;
+            transition: transform 0.6s;
+            backface-visibility: hidden;
+        }
+
+        .main-letter.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .main-ending {
+            font-size: 72px;
+            font-weight: bold;
+            color: #36D1DC;
+        }
+
+        .word-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .word-image {
+            font-size: 50px;
+            background: #f5f5f5;
+            border-radius: 15px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gujarati-meaning {
+            font-size: 24px;
+            font-weight: bold;
+            color: #6a11cb;
+            background: #f0f0f0;
+            padding: 8px 15px;
+            border-radius: 15px;
+            min-width: 120px;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #36D1DC;
+            font-weight: bold;
+        }
+
+        .page-flip-sound {
+            opacity: 0;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            color: white;
+            pointer-events: none;
+            animation: flipSound 0.6s ease-out;
+        }
+
+        @keyframes flipSound {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            50% {
+                opacity: 0.8;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .nav-btn {
+            background: #5B86E5;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .nav-btn:hover {
+            background: #2575fc;
+            transform: scale(1.1);
+        }
+
+        .nav-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        .progress {
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+            color: #5B86E5;
+        }
+
+        .school-footer {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: #6a11cb;
+            font-size: 1.1rem;
+            padding: 8px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .tts-error {
+            display: none;
+            background: #ffebee;
+            color: #d32f2f;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 14px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Mobile Styles */
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .flashcard {
+                height: 300px;
+                max-width: 100%;
+            }
+            
+            .main-letter, .main-ending {
+                font-size: 50px;
+            }
+            
+            .main-letter-container {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .family-btn {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+            
+            .word-image {
+                font-size: 35px;
+                width: 50px;
+                height: 50px;
+            }
+            
+            .gujarati-meaning {
+                font-size: 18px;
+                min-width: 100px;
+                padding: 6px 12px;
+            }
+            
+            .school-footer {
+                font-size: 1rem;
+                max-width: 100%;
+            }
+            
+            .card-header {
+                height: 50px;
+                padding: 0 15px;
+            }
+            
+            .header-icon-container {
+                width: 50px;
+                height: 40px;
+            }
+            
+            .header-icon {
+                font-size: 28px;
+            }
+            
+            .pronounce-btn {
+                width: 35px;
+                height: 35px;
+            }
+            
+            .card-main {
+                height: 190px;
+                padding: 15px;
+            }
+            
+            .controls {
+                max-width: 100%;
+            }
+        }
+
+        /* Tablet Styles */
+        @media (min-width: 601px) and (max-width: 1024px) {
+            .container {
+                max-width: 90%;
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .flashcard {
+                height: 400px;
+                max-width: 450px;
+            }
+            
+            .main-letter, .main-ending {
+                font-size: 80px;
+            }
+            
+            .main-letter-container {
+                width: 110px;
+                height: 110px;
+            }
+            
+            .family-btn {
+                font-size: 16px;
+                padding: 10px 18px;
+            }
+            
+            .word-image {
+                font-size: 60px;
+                width: 80px;
+                height: 80px;
+            }
+            
+            .gujarati-meaning {
+                font-size: 28px;
+                min-width: 140px;
+                padding: 10px 18px;
+            }
+            
+            .school-footer {
+                font-size: 1.3rem;
+                max-width: 450px;
+            }
+            
+            .card-header {
+                height: 70px;
+                padding: 0 25px;
+            }
+            
+            .header-icon-container {
+                width: 70px;
+                height: 60px;
+            }
+            
+            .header-icon {
+                font-size: 40px;
+            }
+            
+            .pronounce-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .card-main {
+                height: 250px;
+                padding: 25px;
+            }
+            
+            .controls {
+                max-width: 450px;
+            }
+            
+            .nav-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+        }
+
+        /* Smart TV and Large Screen Styles */
+        @media (min-width: 1025px) {
+            .container {
+                max-width: 1200px;
+                padding: 40px;
+            }
+            
+            h1 {
+                font-size: 3.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.8rem;
+                margin-bottom: 30px;
+            }
+            
+            .flashcard {
+                height: 550px;
+                max-width: 600px;
+            }
+            
+            .main-letter, .main-ending {
+                font-size: 100px;
+            }
+            
+            .main-letter-container {
+                width: 150px;
+                height: 150px;
+                margin-right: 15px;
+            }
+            
+            .family-btn {
+                font-size: 20px;
+                padding: 12px 22px;
+                margin: 5px;
+            }
+            
+            .word-image {
+                font-size: 80px;
+                width: 100px;
+                height: 100px;
+            }
+            
+            .gujarati-meaning {
+                font-size: 36px;
+                min-width: 180px;
+                padding: 12px 22px;
+            }
+            
+            .school-footer {
+                font-size: 1.8rem;
+                max-width: 600px;
+                padding: 15px;
+                margin-top: 25px;
+            }
+            
+            .card-header {
+                height: 90px;
+                padding: 0 30px;
+                margin-bottom: 20px;
+                margin-top: 20px;
+            }
+            
+            .header-icon-container {
+                width: 80px;
+                height: 70px;
+            }
+            
+            .header-icon {
+                font-size: 50px;
+            }
+            
+            .pronounce-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+            
+            .card-main {
+                height: 350px;
+                padding: 30px;
+            }
+            
+            .controls {
+                max-width: 600px;
+                margin: 30px auto;
+            }
+            
+            .nav-btn {
+                width: 70px;
+                height: 70px;
+                font-size: 28px;
+            }
+            
+            .progress {
+                font-size: 1.5rem;
+                margin-top: 30px;
+            }
+            
+            .click-hint {
+                font-size: 16px;
+                padding: 8px 14px;
+            }
+            
+            footer {
+                font-size: 1.2rem;
+                margin-top: 30px;
+            }
+        }
+
+        /* Extra large screens (Smart TVs) */
+        @media (min-width: 1600px) {
+            .container {
+                max-width: 1400px;
+            }
+            
+            h1 {
+                font-size: 4rem;
+            }
+            
+            .flashcard {
+                height: 650px;
+                max-width: 700px;
+            }
+            
+            .main-letter, .main-ending {
+                font-size: 120px;
+            }
+            
+            .main-letter-container {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .family-btn {
+                font-size: 24px;
+                padding: 15px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Word Family Flashcard</h1>
+            <p class="subtitle">Learn words with Gujarati meanings</p>
+        </header>
+        
+        <div class="family-selector">
+            <button class="family-btn active" data-family="ox">-ox Family</button>
+            <button class="family-btn" data-family="ob">-ob Family</button>
+            <button class="family-btn" data-family="og">-og Family</button>
+            <button class="family-btn" data-family="op">-op Family</button>
+            <button class="family-btn" data-family="ot">-ot Family</button>
+            <button class="family-btn" data-family="oy">-oy Family</button>
+            <button class="family-btn" data-family="od">-od Family</button>
+        </div>
+        
+        <div class="flashcard" id="flashcard">
+            <div class="spiral-holes"></div>
+            <div class="card-header">
+                <div class="header-icon-container">
+                    <div class="header-icon" id="header-icon-current">📦</div>
+                    <div class="header-icon flipped" id="header-icon-next">🤒</div>
+                </div>
+                <button class="pronounce-btn" id="pronounce-btn">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+            </div>
+            <div class="card-main">
+                <div class="main-word">
+                    <div class="main-letter-container">
+                        <div class="main-letter" id="main-current">B</div>
+                        <div class="main-letter flipped" id="main-next">P</div>
+                    </div>
+                    <div class="main-ending" id="word-ending">ox</div>
+                </div>
+                <div class="word-info">
+                    <div class="word-image" id="word-image">📦</div>
+                    <div class="gujarati-meaning" id="gujarati-meaning">બોક્સ / ડબ્બો</div>
+                </div>
+            </div>
+            <div class="click-hint">Click to flip</div>
+            <div class="page-flip-sound" id="flip-indicator">📖</div>
+        </div>
+        
+        <div class="tts-error" id="tts-error">
+            Text-to-speech is not working. Please check your browser settings or try using Chrome.
+        </div>
+        
+        <div class="controls">
+            <button class="nav-btn" id="prev-btn">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <button class="nav-btn" id="next-btn">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        
+        <div class="progress">
+            <span id="current-index">1</span>/<span id="total-words">10</span> words
+        </div>
+        
+        <div class="school-footer">
+            Makvana Sanjaysir. Piparadi-2 Primary School
+        </div>
+        
+        <footer>
+            <p>Word Family Flashcard App with Gujarati Meanings &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        // Word data organized by word families with Gujarati meanings
+        const wordFamilies = {
+            'ox': [
+                { letter: 'B', icon: '📦', word: 'Box', meaning: 'બોક્સ / ડબ્બો' },
+                { letter: 'P', icon: '🤒', word: 'Pox', meaning: 'ફોલ્લા / ચામડીની બીમારી' },
+                { letter: 'F', icon: '🦊', word: 'Fox', meaning: 'લોકડી' },
+                { letter: 'V', icon: '🎤', word: 'Vox', meaning: 'અવાજ' },
+                { letter: 'C', icon: '🚣', word: 'Cox', meaning: 'હંસીયા ચલાવનાર (નાવનો માર્ગદર્શક)' },
+                { letter: 'T', icon: '☠️', word: 'Tox', meaning: 'ઝેર (toxic)' }
+            ],
+            'ob': [
+                { letter: 'B', icon: '👤', word: 'Bob', meaning: 'નામ (બોબ) / હલવું' },
+                { letter: 'C', icon: '🌽', word: 'Cob', meaning: 'ભુટ્ટાનો ડાંઠ' },
+                { letter: 'H', icon: '🍳', word: 'Hob', meaning: 'ગેસ પરનું ચુલું' },
+                { letter: 'J', icon: '💼', word: 'Job', meaning: 'નોકરી' },
+                { letter: 'M', icon: '👥', word: 'Mob', meaning: 'ભીડ' }
+            ],
+            'og': [
+                { letter: 'B', icon: '🪵', word: 'Bog', meaning: 'કાદવ' },
+                { letter: 'C', icon: '⚙️', word: 'Cog', meaning: 'ગિયરનું દાંત' },
+                { letter: 'D', icon: '🐕', word: 'Dog', meaning: 'કૂતરો' },
+                { letter: 'F', icon: '🌫️', word: 'Fog', meaning: 'ધુમ્મસ' },
+                { letter: 'H', icon: '🐗', word: 'Hog', meaning: 'ડુકરું' },
+                { letter: 'J', icon: '🏃', word: 'Jog', meaning: 'ધીમું દોડવું' },
+                { letter: 'L', icon: '🪵', word: 'Log', meaning: 'લાકડાનો થુંભ' }
+            ],
+            'op': [
+                { letter: 'C', icon: '👮', word: 'Cop', meaning: 'પોલીસ' },
+                { letter: 'H', icon: '🐇', word: 'Hop', meaning: 'કૂદવું' },
+                { letter: 'L', icon: '✂️', word: 'Lop', meaning: 'ડાળ કાપવી' },
+                { letter: 'M', icon: '🧹', word: 'Mop', meaning: 'પોંછો' },
+                { letter: 'P', icon: '🎶', word: 'Pop', meaning: 'ફાટવું / પોપ સંગીત' },
+                { letter: 'T', icon: '🔝', word: 'Top', meaning: 'ટોપ / ઉપરનું' },
+                { letter: 'F', icon: '👔', word: 'Fop', meaning: 'ફેશનપ્રિય માણસ' }
+            ],
+            'ot': [
+                { letter: 'C', icon: '🛏️', word: 'Cot', meaning: 'પાટિયો / પથારી' },
+                { letter: 'D', icon: '🔵', word: 'Dot', meaning: 'બિંદુ' },
+                { letter: 'H', icon: '🔥', word: 'Hot', meaning: 'ગરમ' },
+                { letter: 'L', icon: '📦📦', word: 'Lot', meaning: 'બહુ બધું' },
+                { letter: 'P', icon: '🍲', word: 'Pot', meaning: 'વાસણ' },
+                { letter: 'G', icon: '🤲', word: 'Got', meaning: 'મેળવ્યું' }
+            ],
+            'oy': [
+                { letter: 'B', icon: '👦', word: 'Boy', meaning: 'છોકરો' },
+                { letter: 'T', icon: '🧸', word: 'Toy', meaning: 'રમકડું' },
+                { letter: 'J', icon: '😃', word: 'Joy', meaning: 'આનંદ' },
+                { letter: 'C', icon: '😊', word: 'Coy', meaning: 'લાજાળું' },
+                { letter: 'S', icon: '🌱', word: 'Soy', meaning: 'સોયાબીન' }
+            ],
+            'od': [
+                { letter: 'R', icon: '🎣', word: 'Rod', meaning: 'ડંડો' },
+                { letter: 'G', icon: '🙏', word: 'God', meaning: 'ભગવાન' },
+                { letter: 'P', icon: '🌱', word: 'Pod', meaning: 'ફળિયું' },
+                { letter: 'N', icon: '👍', word: 'Nod', meaning: 'માથું હલાવવું' },
+                { letter: 'O', icon: '🤔', word: 'Odd', meaning: 'અજીબ' },
+                { letter: 'C', icon: '🐟', word: 'Cod', meaning: 'માછલી (કોડ ફિશ)' }
+            ]
+        };
+        
+        let currentFamily = 'ox';
+        let currentIndex = 0;
+        let isFlipping = false;
+
+        // Initialize the application when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up event listeners for family buttons
+            document.querySelectorAll('.family-btn').forEach(function(button) {
+                button.addEventListener('click', function() {
+                    const family = this.getAttribute('data-family');
+                    changeWordFamily(family);
+                    
+                    // Update active button styling
+                    document.querySelectorAll('.family-btn').forEach(function(btn) {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            });
+            
+            // Set up click event for the flashcard
+            const flashcard = document.getElementById('flashcard');
+            flashcard.addEventListener('click', function(e) {
+                // Only flip if the click is not on the pronounce button
+                if (!e.target.closest('#pronounce-btn')) {
+                    flipLetter();
+                }
+            });
+            
+            // Set up events for navigation buttons
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const pronounceBtn = document.getElementById('pronounce-btn');
+            
+            prevBtn.addEventListener('click', function() {
+                navigate(-1);
+            });
+            
+            nextBtn.addEventListener('click', function() {
+                navigate(1);
+            });
+            
+            // Only speak when pronounce button is clicked, don't flip
+            pronounceBtn.addEventListener('click', function(e) {
+                e.stopPropagation(); // Prevent event from bubbling to the flashcard
+                speakWord();
+            });
+            
+            // Initialize the first card
+            updateCardContent();
+            updateProgress();
+            updateNavigationButtons();
+        });
+        
+        function changeWordFamily(family) {
+            if (family === currentFamily) return;
+            
+            currentFamily = family;
+            currentIndex = 0;
+            
+            // Update the word ending display
+            document.getElementById('word-ending').textContent = currentFamily;
+            
+            // Update the card content
+            updateCardContent();
+            updateProgress();
+            updateNavigationButtons();
+        }
+        
+        function updateCardContent() {
+            const words = wordFamilies[currentFamily];
+            const currentWord = words[currentIndex];
+            const nextIndex = (currentIndex + 1) % words.length;
+            const nextWord = words[nextIndex];
+            
+            // Update current elements
+            document.getElementById('header-icon-current').textContent = currentWord.icon;
+            document.getElementById('main-current').textContent = currentWord.letter;
+            document.getElementById('word-image').textContent = currentWord.icon;
+            document.getElementById('gujarati-meaning').textContent = currentWord.meaning;
+            
+            // Update next elements (for flip animation)
+            document.getElementById('header-icon-next').textContent = nextWord.icon;
+            document.getElementById('main-next').textContent = nextWord.letter;
+            
+            // Reset flip state
+            document.getElementById('header-icon-current').classList.remove('flipped');
+            document.getElementById('header-icon-next').classList.add('flipped');
+            document.getElementById('main-current').classList.remove('flipped');
+            document.getElementById('main-next').classList.add('flipped');
+            
+            // Update word ending
+            document.getElementById('word-ending').textContent = currentFamily;
+            
+            // Update total words count
+            document.getElementById('total-words').textContent = words.length;
+        }
+        
+        function flipLetter() {
+            if (isFlipping) return;
+            
+            isFlipping = true;
+            
+            // Show flip animation
+            const flipIndicator = document.getElementById('flip-indicator');
+            flipIndicator.style.animation = 'none';
+            void flipIndicator.offsetWidth; // Trigger reflow
+            flipIndicator.style.animation = 'flipSound 0.6s ease-out';
+            
+            // Flip the letter and icon
+            document.getElementById('header-icon-current').classList.add('flipped');
+            document.getElementById('header-icon-next').classList.remove('flipped');
+            document.getElementById('main-current').classList.add('flipped');
+            document.getElementById('main-next').classList.remove('flipped');
+            
+            // After the flip animation, move to the next word
+            setTimeout(() => {
+                currentIndex = (currentIndex + 1) % wordFamilies[currentFamily].length;
+                updateCardContent();
+                updateProgress();
+                updateNavigationButtons();
+                isFlipping = false;
+            }, 600);
+        }
+        
+        function navigate(direction) {
+            const words = wordFamilies[currentFamily];
+            currentIndex = (currentIndex + direction + words.length) % words.length;
+            updateCardContent();
+            updateProgress();
+            updateNavigationButtons();
+        }
+        
+        function speakWord() {
+            const words = wordFamilies[currentFamily];
+            const currentWord = words[currentIndex];
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(currentWord.word);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                
+                utterance.onerror = function() {
+                    document.getElementById('tts-error').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('tts-error').style.display = 'none';
+                    }, 3000);
+                };
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                document.getElementById('tts-error').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('tts-error').style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        function updateProgress() {
+            document.getElementById('current-index').textContent = currentIndex + 1;
+        }
+        
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const words = wordFamilies[currentFamily];
+            
+            // We don't need to disable buttons for circular navigation
+            // But if you prefer to disable them at ends, you can use:
+            // prevBtn.disabled = currentIndex === 0;
+            // nextBtn.disabled = currentIndex === words.length - 1;
+        }
+    </script>
+</body>
+</html>
